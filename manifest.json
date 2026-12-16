@@ -1,7 +1,7 @@
 {
   "name": "Mi Negocio",
   "short_name": "Mi Negocio",
-  "description": "Anotar ventas y compras y ver cuánto se gana",
+  "description": "--",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
