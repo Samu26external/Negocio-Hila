@@ -61,7 +61,7 @@
   .chip{padding:12px 18px;border-radius:30px;background:#fff;border:3px solid #cfc8b8;font-size:20px;font-weight:700}
   .chip.sel{background:#1f5f99;border-color:#1f5f99;color:#fff}
   .tabs{display:flex;gap:8px;margin-bottom:16px}
-  .tab{flex:1;padding:14px 4px;border-radius:14px;background:#fff;border:3px solid #cfc8b8;font-size:20px;font-weight:800}
+  .tab{flex:1;padding:14px 2px;border-radius:14px;background:#fff;border:3px solid #cfc8b8;font-size:18px;font-weight:800}
   .tab.sel{background:#b97f00;border-color:#b97f00;color:#fff}
   .card{background:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;border:2px solid #e2dccd}
   .card .t{font-size:20px;color:#444;font-weight:600}
@@ -80,8 +80,8 @@
   .aviso{background:#fff4cc;border:2px solid #e0b100;border-radius:16px;padding:12px 14px;margin:12px 0;font-size:19px}
   .aviso button{display:block;margin-top:10px;background:#b97f00;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800}
   .peligro{background:#b3261e;color:#fff;border:none}
-  .toast{position:fixed;left:12px;right:12px;bottom:18px;max-width:536px;margin:0 auto;background:#1d1d1d;color:#fff;padding:16px 18px;border-radius:16px;font-size:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(170%);transition:transform .25s;z-index:50}
-  .toast.show{transform:none}
+  .toast{position:fixed;left:12px;right:12px;bottom:18px;max-width:536px;margin:0 auto;background:#1d1d1d;color:#fff;padding:16px 18px;border-radius:16px;font-size:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(170%);transition:transform .25s,visibility .25s;visibility:hidden;z-index:50}
+  .toast.show{transform:none;visibility:visible}
   .toast button{background:#ffd666;color:#1d1d1d;padding:12px 14px;border-radius:12px;font-weight:800;font-size:19px;white-space:nowrap}
   .hidden{display:none!important}
   .modalfondo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:14px;z-index:60}
@@ -91,6 +91,24 @@
   .btn-sec{background:#e9e6df}
   .btn-pri{background:#1f7a4d;color:#fff}
   .btn-peligro{background:#b3261e;color:#fff}
+  .cat-titulo{margin:20px 0 10px}
+  .cat-titulo:first-child{margin-top:4px}
+  .cat-bloque{background:#fff;border:2px solid #e2dccd;border-radius:20px;padding:14px;margin-bottom:14px}
+  .cat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:23px;font-weight:800;margin-bottom:10px}
+  .cat-head .mini{font-weight:700;font-size:17px}
+  .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f4f1ea;border-radius:14px;padding:10px 8px}
+  .tres div{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .tres span{font-size:15px;color:#555;font-weight:700}
+  .tres b{font-size:18px;white-space:nowrap}
+  .tres .g b{color:#1f7a4d}.tres .r b{color:#1f5f99}
+  .tres.chico{background:none;padding:6px 0 0}
+  .tres.chico b{font-size:16px}
+  .pfila{border-top:1px solid #e2dccd;padding:12px 2px 6px;margin-top:10px}
+  .pnom{font-size:19px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .pcant{font-weight:800;white-space:nowrap}
+  .pfila.cero{opacity:.5}
+  .panelRango .chips{margin-top:12px}
+  input[type=date].campo{min-height:62px}
   .check{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:700}
   .check input{width:30px;height:30px}
 </style>
@@ -121,7 +139,7 @@
 <section class="pantalla" id="p-vender">
   <button class="volver" data-back>← Volver</button>
   <h2>¿Qué vendiste?</h2>
-  <div class="grid" id="gridVender"></div>
+  <div id="gridVender"></div>
 </section>
 
 <!-- ===================== VENDER: cantidad ===================== -->
@@ -142,7 +160,7 @@
 <section class="pantalla" id="p-comprar">
   <button class="volver" data-back>← Volver</button>
   <h2>¿Qué compraste?</h2>
-  <div class="grid" id="gridComprar"></div>
+  <div id="gridComprar"></div>
 </section>
 
 <!-- ===================== COMPRAR: detalle ===================== -->
@@ -183,6 +201,17 @@
     <button class="tab sel" data-per="hoy">Hoy</button>
     <button class="tab" data-per="semana">Semana</button>
     <button class="tab" data-per="mes">Mes</button>
+    <button class="tab" data-per="rango">Fechas</button>
+  </div>
+  <div id="panelRango" class="card panelRango hidden">
+    <label class="lbl" for="rDesde" style="margin-top:0">Desde</label>
+    <input type="date" class="campo chico" id="rDesde">
+    <label class="lbl" for="rHasta">Hasta</label>
+    <input type="date" class="campo chico" id="rHasta">
+    <div class="chips">
+      <button class="chip" data-rapido="semanaPasada">Semana pasada</button>
+      <button class="chip" data-rapido="mesPasado">Mes pasado</button>
+    </div>
   </div>
   <div id="ganContenido"></div>
 </section>
@@ -209,7 +238,7 @@
 
   <h3>Borrar todo</h3>
   <button class="med ancho peligro" id="btnBorrarTodo">Borrar todos los datos</button>
-  <p class="mini">Versión 1.0 · Los datos se guardan solo en este celular.</p>
+  <p class="mini">Versión 1.1 · Los datos se guardan solo en este celular.</p>
 </section>
 
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" class="hidden">Deshacer</button></div>
@@ -224,12 +253,27 @@
 const KEY = 'minegocio_v1';
 const STOCK_BAJO = 3;           // a partir de cuántos se avisa "¡Reponer!"
 
+const CATEGORIAS = [
+  { id: 'bebidas',   nombre: 'Bebidas',   emoji: '🥤' },
+  { id: 'alimentos', nombre: 'Alimentos', emoji: '🍪' }
+];
+// Para productos que todavía no tienen categoría (datos de la versión 1.0).
+// Primero se buscan alimentos ("galletita de chocolate" no es bebida aunque diga "cola" adentro).
+const PALABRAS_ALIMENTO = /galletit|alfajor|chocolat|caramel|bomb[oó]n|snack|chizito|papas|yerba|az[uú]car|chicle|turr[oó]n|pan\b/i;
+const PALABRAS_BEBIDA = /\bcoca\b|\bcola\b|gaseosa|\bagua\b|jugo|soda|cerveza|bebida|\bvita\b|\bpiri\b|guaran|pulp|sprite|fanta|pepsi|\d\s*(l|lt|lts|litros?)\b/i;
+const categoriaSugerida = p => {
+  const n = p.nombre || '';
+  if (PALABRAS_ALIMENTO.test(n)) return 'alimentos';
+  return PALABRAS_BEBIDA.test(n) ? 'bebidas' : 'alimentos';
+};
+const categoriaValida = c => CATEGORIAS.some(x => x.id === c);
+
 const PRODUCTOS_INICIALES = [
-  { id: 'coca',    nombre: 'Coca Cola 1 L',    emoji: '🥤', precio: 8000, costo: 6750, stock: 0, activo: true },
-  { id: 'vita',    nombre: 'Gaseosa Vita',     emoji: '🍊', precio: 5500, costo: 4480, stock: 0, activo: true },
-  { id: 'piri',    nombre: 'Gaseosa Piri',     emoji: '🍋', precio: 5000, costo: 4050, stock: 0, activo: true },
-  { id: 'nikito',  nombre: 'Galletita Nikito', emoji: '🍪', precio: 3000, costo: 2350, stock: 0, activo: true },
-  { id: 'alfajor', nombre: 'Alfajor triple',   emoji: '🍫', precio: 2500, costo: 1850, stock: 0, activo: true }
+  { id: 'coca',    nombre: 'Coca Cola 1 L',    emoji: '🥤', categoria: 'bebidas',   precio: 8000, costo: 6750, stock: 0, activo: true },
+  { id: 'vita',    nombre: 'Gaseosa Vita',     emoji: '🍊', categoria: 'bebidas',   precio: 5500, costo: 4480, stock: 0, activo: true },
+  { id: 'piri',    nombre: 'Gaseosa Piri',     emoji: '🍋', categoria: 'bebidas',   precio: 5000, costo: 4050, stock: 0, activo: true },
+  { id: 'nikito',  nombre: 'Galletita Nikito', emoji: '🍪', categoria: 'alimentos', precio: 3000, costo: 2350, stock: 0, activo: true },
+  { id: 'alfajor', nombre: 'Alfajor triple',   emoji: '🍫', categoria: 'alimentos', precio: 2500, costo: 1850, stock: 0, activo: true }
 ];
 
 /* ---------- Datos ---------- */
@@ -240,6 +284,7 @@ function nuevoDb() {
 function normalizar(d) {
   d.lugares = Array.isArray(d.lugares) ? d.lugares : [];
   d.ultimaCopia = d.ultimaCopia || null;
+  d.productos.forEach(p => { if (!categoriaValida(p.categoria)) p.categoria = categoriaSugerida(p); });
   return d;
 }
 function cargar() {
@@ -270,7 +315,12 @@ const fechaCorta = ts => { const d = new Date(ts); return dos(d.getDate()) + '/'
 const soloNumero = s => parseInt(String(s).replace(/\D/g, ''), 10) || 0;
 const conPuntos = n => n ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
 const prodPorId = id => db.productos.find(p => p.id === id);
-const activos = () => db.productos.filter(p => p.activo !== false);
+const ordenCat = c => Math.max(0, CATEGORIAS.findIndex(x => x.id === c));
+const activos = () => db.productos.filter(p => p.activo !== false)
+  .sort((a, b) => ordenCat(a.categoria) - ordenCat(b.categoria));
+const costoReponer = p => Math.round(p.ultimoCosto ?? p.costo ?? 0);   // último precio pagado
+const deYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const diaMes = d => dos(d.getDate()) + '/' + dos(d.getMonth() + 1);
 
 /* ---------- Navegación (con botón "atrás" del celular) ---------- */
 let pantallaActual = 'inicio';
@@ -309,21 +359,58 @@ function render(n) {
 }
 
 /* ---------- Cálculos ---------- */
-function desde(per) {
-  const d = new Date(); d.setHours(0, 0, 0, 0);
-  if (per === 'semana') d.setDate(d.getDate() - ((d.getDay() + 6) % 7));   // desde el lunes
-  else if (per === 'mes') d.setDate(1);
-  return d.getTime();
+let periodo = 'hoy';
+let rango = { desde: null, hasta: null };   // 'AAAA-MM-DD', para la pestaña "Fechas"
+
+// Devuelve [inicio, fin) en milisegundos para el período elegido.
+function limites(per) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  let a = new Date(hoy), b;
+  if (per === 'semana') { a.setDate(a.getDate() - ((a.getDay() + 6) % 7)); b = new Date(a); b.setDate(b.getDate() + 7); }   // lunes a domingo
+  else if (per === 'mes') { a.setDate(1); b = new Date(a); b.setMonth(b.getMonth() + 1); }
+  else if (per === 'rango') { a = deYmd(rango.desde); b = deYmd(rango.hasta); b.setDate(b.getDate() + 1); }
+  else { b = new Date(hoy); b.setDate(b.getDate() + 1); }
+  return [a.getTime(), b.getTime()];
 }
 function totales(per) {
-  const t0 = desde(per);
-  const v = db.ventas.filter(x => x.ts >= t0);
-  const c = db.compras.filter(x => x.ts >= t0);
+  const [t0, t1] = limites(per);
+  const enRango = x => x.ts >= t0 && x.ts < t1;
+  const v = db.ventas.filter(enRango);
+  const c = db.compras.filter(enRango);
   const vendido = v.reduce((a, x) => a + x.total, 0);
   const ganancia = v.reduce((a, x) => a + x.ganancia, 0);
-  return { v, c, vendido, ganancia, reponer: vendido - ganancia,
+  return { v, c, vendido, ganancia,
            comprado: c.reduce((a, x) => a + x.total, 0),
            unidades: v.reduce((a, x) => a + x.cantidad, 0) };
+}
+
+// Detalle por categoría y producto. "Reponer" = cantidad vendida × último precio pagado.
+function desglose(ventas) {
+  const porProd = {};
+  ventas.forEach(x => {
+    const r = porProd[x.productoId] || (porProd[x.productoId] = { cant: 0, vendido: 0, gan: 0, nombre: x.nombre });
+    r.cant += x.cantidad; r.vendido += x.total; r.gan += x.ganancia;
+  });
+  const filas = [];
+  db.productos.forEach(p => {
+    const r = porProd[p.id];
+    if (p.activo === false && !r) return;            // los ocultos solo aparecen si vendieron
+    const cant = r ? r.cant : 0;
+    filas.push({ nombre: p.nombre, emoji: p.emoji, cat: p.categoria, cant,
+                 vendido: r ? r.vendido : 0, gan: r ? r.gan : 0,
+                 costoRep: costoReponer(p), reponer: cant * costoReponer(p) });
+    delete porProd[p.id];
+  });
+  // Ventas de productos que ya se borraron: se repone al costo que tenían al vender.
+  Object.values(porProd).forEach(r => filas.push({ nombre: r.nombre, emoji: '', cat: categoriaSugerida(r),
+    cant: r.cant, vendido: r.vendido, gan: r.gan, costoRep: null, reponer: r.vendido - r.gan }));
+
+  const suma = (fs, k) => fs.reduce((a, f) => a + f[k], 0);
+  return CATEGORIAS.map(c => {
+    const fs = filas.filter(f => f.cat === c.id).sort((a, b) => b.cant - a.cant || a.nombre.localeCompare(b.nombre));
+    return { ...c, filas: fs, cant: suma(fs, 'cant'), vendido: suma(fs, 'vendido'),
+             gan: suma(fs, 'gan'), reponer: suma(fs, 'reponer') };
+  }).filter(c => c.filas.length);
 }
 
 /* ---------- INICIO ---------- */
@@ -340,18 +427,26 @@ function renderInicio() {
   }
 }
 
-/* ---------- Grilla de productos ---------- */
-function renderGrid(idGrid, modo) {
-  const lista = activos();
-  $('#' + idGrid).innerHTML = lista.length ? lista.map(p => `
+/* ---------- Grilla de productos (agrupada por categoría) ---------- */
+function tarjetaProducto(p, modo) {
+  return `
     <button class="prod" data-id="${esc(p.id)}">
       <span class="e">${esc(p.emoji || '🛍️')}</span>
       <span class="n">${esc(p.nombre)}</span>
       ${modo === 'vender'
         ? `<span class="p">${gs(p.precio)}</span>`
-        : `<span class="p az">Última vez: ${gs(p.ultimoCosto ?? p.costo)}</span>`}
+        : `<span class="p az">Última vez: ${gs(costoReponer(p))}</span>`}
       <span class="s ${p.stock <= STOCK_BAJO ? 'bajo' : ''}">Quedan: ${p.stock}</span>
-    </button>`).join('')
+    </button>`;
+}
+function renderGrid(idGrid, modo) {
+  const lista = activos();
+  $('#' + idGrid).innerHTML = lista.length
+    ? CATEGORIAS.map(c => {
+        const ps = lista.filter(p => p.categoria === c.id);
+        return ps.length ? `<h3 class="cat-titulo">${c.emoji} ${c.nombre}</h3>
+          <div class="grid">${ps.map(p => tarjetaProducto(p, modo)).join('')}</div>` : '';
+      }).join('')
     : '<p class="vacio">No hay productos. Agregalos en Ajustes.</p>';
 }
 
@@ -428,42 +523,84 @@ function confirmarCompra() {
 }
 
 /* ---------- GANANCIA ---------- */
-let periodo = 'hoy';
+function rangoPorDefecto() {
+  const hoy = new Date(), lunes = new Date();
+  lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
+  rango = { desde: ymd(lunes), hasta: ymd(hoy) };
+}
+function nombrePeriodo() {
+  if (periodo === 'rango') {
+    const a = deYmd(rango.desde), b = deYmd(rango.hasta);
+    return rango.desde === rango.hasta ? `el ${diaMes(a)}` : `del ${diaMes(a)} al ${diaMes(b)}`;
+  }
+  return { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[periodo];
+}
+const tres = (vendido, gan, rep, chico) => `
+  <div class="tres ${chico ? 'chico' : ''}">
+    <div><span>Vendido</span><b>${gs(vendido)}</b></div>
+    <div class="g"><span>Ganancia</span><b>${gs(gan)}</b></div>
+    <div class="r"><span>Reponer</span><b>${gs(rep)}</b></div>
+  </div>`;
+
 function renderGanancia() {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.per === periodo));
-  const t = totales(periodo);
-  const nombrePer = { hoy: 'hoy', semana: 'esta semana', mes: 'este mes' }[periodo];
+  if (periodo === 'rango' && !rango.desde) rangoPorDefecto();
+  $('#panelRango').classList.toggle('hidden', periodo !== 'rango');
+  if (periodo === 'rango') { $('#rDesde').value = rango.desde; $('#rHasta').value = rango.hasta; }
 
-  // Lo más vendido en el período
-  const agrup = {};
-  t.v.forEach(x => {
-    const k = x.productoId;
-    agrup[k] = agrup[k] || { nombre: x.nombre, cant: 0, gan: 0 };
-    agrup[k].cant += x.cantidad; agrup[k].gan += x.ganancia;
-  });
-  const top = Object.values(agrup).sort((a, b) => b.cant - a.cant);
+  const t = totales(periodo);
+  const cats = desglose(t.v);
+  const reponer = cats.reduce((a, c) => a + c.reponer, 0);
+  const nombrePer = nombrePeriodo();
 
   $('#ganContenido').innerHTML = `
     <div class="card"><div class="t">Vendiste ${nombrePer}</div><div class="v">${gs(t.vendido)}</div>
       <div class="nota">${t.unidades} ${t.unidades === 1 ? 'producto' : 'productos'}</div></div>
     <div class="card gan"><div class="t">✅ Ganaste</div><div class="v">${gs(t.ganancia)}</div>
       <div class="nota">Esta plata es tuya.</div></div>
-    <div class="card rep"><div class="t">🔄 Guardá para reponer</div><div class="v">${gs(t.reponer)}</div>
-      <div class="nota">Esta plata es para volver a comprar mercadería. No es ganancia.</div></div>
+    <div class="card rep"><div class="t">🔄 Guardá para reponer</div><div class="v">${gs(reponer)}</div>
+      <div class="nota">Lo que cuesta volver a comprar lo que vendiste, al último precio que pagaste.</div></div>
     <div class="card"><div class="t">Gastaste en compras ${nombrePer}</div><div class="v" style="font-size:28px">${gs(t.comprado)}</div></div>
+
+    <h3>📋 Detalle por categoría</h3>
+    ${t.v.length ? '' : `<p class="vacio">Todavía no hay ventas ${nombrePer}.</p>`}
+    ${cats.map(c => `
+      <div class="cat-bloque">
+        <div class="cat-head"><span>${c.emoji} ${c.nombre}</span><span class="mini">${c.cant} vendidos</span></div>
+        ${tres(c.vendido, c.gan, c.reponer)}
+        ${c.filas.map(f => `
+          <div class="pfila ${f.cant ? '' : 'cero'}">
+            <div class="pnom"><span>${esc(f.emoji || '')} ${esc(f.nombre)}</span><span class="pcant">× ${f.cant}</span></div>
+            ${f.cant ? tres(f.vendido, f.gan, f.reponer, true) : ''}
+            ${f.cant && f.costoRep ? `<div class="mini">Reponer a ${gs(f.costoRep)} c/u</div>` : ''}
+          </div>`).join('')}
+      </div>`).join('')}
 
     <h3>📦 Lo que queda en casa</h3>
     <div class="lista">${activos().map(p => `
       <div class="item"><span>${esc(p.emoji || '')} ${esc(p.nombre)}</span>
       <span class="der ${p.stock <= STOCK_BAJO ? 'bajo' : ''}">${p.stock}${p.stock <= STOCK_BAJO ? ' · ¡Reponer!' : ''}</span></div>`).join('')}
-    </div>
-
-    <h3>⭐ Lo que más se vendió</h3>
-    <div class="lista">${top.length ? top.map(x => `
-      <div class="item"><span>${esc(x.nombre)}</span>
-      <span class="der">${x.cant} · <span style="color:#1f7a4d">${gs(x.gan)}</span></span></div>`).join('')
-      : `<p class="vacio">Todavía no hay ventas ${nombrePer}.</p>`}
     </div>`;
+}
+
+function elegirRapido(tipo) {
+  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  let a, b;
+  if (tipo === 'semanaPasada') {
+    a = new Date(hoy); a.setDate(a.getDate() - ((a.getDay() + 6) % 7) - 7);
+    b = new Date(a); b.setDate(b.getDate() + 6);
+  } else {
+    a = new Date(hoy.getFullYear(), hoy.getMonth() - 1, 1);
+    b = new Date(hoy.getFullYear(), hoy.getMonth(), 0);
+  }
+  rango = { desde: ymd(a), hasta: ymd(b) };
+  renderGanancia();
+}
+function cambiarRango() {
+  let d = $('#rDesde').value || rango.desde, h = $('#rHasta').value || rango.hasta;
+  if (d > h) [d, h] = [h, d];              // si las pone al revés, se acomodan solas
+  rango = { desde: d, hasta: h };
+  renderGanancia();
 }
 
 /* ---------- AJUSTES ---------- */
@@ -471,7 +608,7 @@ function renderAjustes() {
   $('#ajProductos').innerHTML = db.productos.map(p => `
     <div class="item">
       <span>${esc(p.emoji || '')} ${esc(p.nombre)}${p.activo === false ? ' <span class="mini">(oculto)</span>' : ''}<br>
-      <span class="mini">Vende ${gs(p.precio)} · costo ${gs(p.costo)} · quedan ${p.stock}</span></span>
+      <span class="mini">${(CATEGORIAS.find(c => c.id === p.categoria) || CATEGORIAS[0]).emoji} ${(CATEGORIAS.find(c => c.id === p.categoria) || CATEGORIAS[0]).nombre} · vende ${gs(p.precio)} · costo ${gs(p.costo)} · quedan ${p.stock}</span></span>
       <button class="edit" data-editar="${esc(p.id)}">Cambiar</button>
     </div>`).join('');
 
@@ -496,6 +633,8 @@ function editarProducto(id) {
   const m = modal(`
     <h2>${p ? 'Cambiar producto' : 'Nuevo producto'}</h2>
     <label class="lbl">Nombre</label><input class="campo chico" id="ePnombre" value="${esc(p ? p.nombre : '')}" maxlength="30">
+    <label class="lbl">Categoría</label>
+    <div class="chips" id="ePcat">${CATEGORIAS.map(c => `<button type="button" class="chip ${(p ? p.categoria : 'alimentos') === c.id ? 'sel' : ''}" data-cat="${c.id}">${c.emoji} ${c.nombre}</button>`).join('')}</div>
     <label class="lbl">Dibujito (opcional)</label><input class="campo chico" id="ePemoji" value="${esc(p ? p.emoji : '🛍️')}" maxlength="4">
     <label class="lbl">Precio de venta (G.)</label><input class="campo chico" id="ePprecio" inputmode="numeric" value="${p ? conPuntos(p.precio) : ''}">
     <label class="lbl">Costo por unidad (G.)</label><input class="campo chico" id="ePcosto" inputmode="numeric" value="${p ? conPuntos(Math.round(p.costo)) : ''}">
@@ -507,7 +646,8 @@ function editarProducto(id) {
         const precio = soloNumero(f.querySelector('#ePprecio').value);
         const costo = soloNumero(f.querySelector('#ePcosto').value);
         if (!nombre || precio <= 0) { toast('Falta el nombre o el precio'); return false; }
-        const datos = { nombre, emoji: f.querySelector('#ePemoji').value.trim() || '🛍️', precio,
+        const catSel = f.querySelector('#ePcat .chip.sel');
+        const datos = { nombre, categoria: catSel ? catSel.dataset.cat : categoriaSugerida({ nombre }), emoji: f.querySelector('#ePemoji').value.trim() || '🛍️', precio,
                         costo: costo || (p ? p.costo : 0),
                         stock: parseInt(f.querySelector('#ePstock').value.replace(/\D/g, ''), 10) || 0,
                         activo: f.querySelector('#ePactivo').checked };
@@ -515,6 +655,13 @@ function editarProducto(id) {
         guardar(); renderAjustes(); toast('✓ Producto guardado');
      } }]);
   m.querySelectorAll('#ePprecio,#ePcosto').forEach(formatearMientrasEscribe);
+  m.querySelectorAll('[data-cat]').forEach(b => b.onclick = () =>
+    m.querySelectorAll('[data-cat]').forEach(x => x.classList.toggle('sel', x === b)));
+  // Producto nuevo: sugiere la categoría según el nombre.
+  if (!p) m.querySelector('#ePnombre').addEventListener('change', e => {
+    const sug = categoriaSugerida({ nombre: e.target.value });
+    m.querySelectorAll('[data-cat]').forEach(x => x.classList.toggle('sel', x.dataset.cat === sug));
+  });
 }
 
 async function borrarMovimiento(clave) {
@@ -576,17 +723,21 @@ function csvCampo(v) {
   return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 async function enviarExcel() {
-  const filas = [['Tipo', 'Fecha', 'Hora', 'Producto', 'Cantidad', 'Precio unitario', 'Total',
+  const filas = [['Tipo', 'Fecha', 'Mes', 'Hora', 'Producto', 'Categoría', 'Cantidad', 'Precio unitario', 'Total',
                   'Costo unitario', 'Ganancia', 'Lugar de compra']];
+  const nombreCat = (id, nombre) => {
+    const p = prodPorId(id); const c = p ? p.categoria : categoriaSugerida({ nombre });
+    return (CATEGORIAS.find(x => x.id === c) || CATEGORIAS[0]).nombre;
+  };
   const movs = [
     ...db.ventas.map(x => ({ ...x, tipo: 'Venta' })),
     ...db.compras.map(x => ({ ...x, tipo: 'Compra' }))
   ].sort((a, b) => a.ts - b.ts);
   movs.forEach(m => {
-    const d = new Date(m.ts);
+    const d = new Date(m.ts), mes = ymd(d).slice(0, 7), cat = nombreCat(m.productoId, m.nombre);
     filas.push(m.tipo === 'Venta'
-      ? ['Venta', ymd(d), hm(d), m.nombre, m.cantidad, m.precio, m.total, m.costo, m.ganancia, '']
-      : ['Compra', ymd(d), hm(d), m.nombre, m.cantidad, m.costo, m.total, m.costo, '', m.lugar || '']);
+      ? ['Venta', ymd(d), mes, hm(d), m.nombre, cat, m.cantidad, m.precio, m.total, m.costo, m.ganancia, '']
+      : ['Compra', ymd(d), mes, hm(d), m.nombre, cat, m.cantidad, m.costo, m.total, m.costo, '', m.lugar || '']);
   });
   if (movs.length === 0) { toast('Todavía no hay ventas ni compras para enviar'); return; }
   // Punto y coma: así Excel en español lo abre en columnas directo.
@@ -663,6 +814,7 @@ document.addEventListener('click', e => {
   const tab = t.closest('.tab'); if (tab) { periodo = tab.dataset.per; renderGanancia(); return; }
   const lug = t.closest('[data-lugar]');
   if (lug) { lugarSel = lugarSel === lug.dataset.lugar ? '' : lug.dataset.lugar; $('#compraOtro').value = ''; renderCompra(); return; }
+  const rr = t.closest('[data-rapido]'); if (rr) { elegirRapido(rr.dataset.rapido); return; }
   const rap = t.closest('[data-n]'); if (rap) { cantC = +rap.dataset.n; actualizarCompra(); return; }
   const ed = t.closest('[data-editar]'); if (ed) { editarProducto(ed.dataset.editar); return; }
   const br = t.closest('[data-borrar]'); if (br) { borrarMovimiento(br.dataset.borrar); return; }
@@ -682,11 +834,14 @@ $('#compraOtro').addEventListener('input', () => {
   }
 });
 $('#toastUndo').onclick = deshacer;
+$('#rDesde').addEventListener('change', cambiarRango);
+$('#rHasta').addEventListener('change', cambiarRango);
 $('#btnNuevoProd').onclick = () => editarProducto(null);
 $('#btnRecuperar').onclick = () => $('#fileRecuperar').click();
 $('#fileRecuperar').onchange = e => { const f = e.target.files[0]; if (f) recuperarCopia(f); e.target.value = ''; };
 $('#btnBorrarTodo').onclick = borrarTodo;
 
+guardar();          // guarda las categorías asignadas a datos de la versión anterior
 renderInicio();
 
 // Para que funcione sin internet (solo cuando está publicada en una web https).

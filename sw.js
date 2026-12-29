@@ -1,4 +1,6 @@
-const CACHE = 'mi-negocio-v1';
+// Service worker: guarda la app en el celular para que abra sin internet.
+// Si cambiás index.html, subí el número de versión para forzar la actualización.
+const CACHE = 'mi-negocio-v2';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
