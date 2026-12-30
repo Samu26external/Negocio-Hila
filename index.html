@@ -32,17 +32,17 @@
   .link{display:block;margin:26px auto 0;background:none;font-size:19px;color:#555;text-decoration:underline;padding:12px}
   .volver{background:#fff;border:2px solid #cfc8b8;border-radius:14px;padding:12px 20px;font-size:21px;font-weight:700;margin-bottom:8px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .prod{background:#fff;border:3px solid #e2dccd;border-radius:20px;padding:16px 8px;min-height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+  .prod{background:#fff;border:3px solid #e2dccd;border-radius:20px;padding:18px 8px;min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
   .prod:active{border-color:#1f7a4d;background:#eaf6ef}
   .prod .e{font-size:46px}
-  .prod .n{font-size:20px;font-weight:700}
+  .prod .n{font-size:22px;font-weight:800}
   .prod .p{font-size:20px;color:#1f7a4d;font-weight:800}
   .prod .p.az{color:#1f5f99;font-size:17px}
   .prod .s{font-size:16px;color:#777}
   .bajo{color:#b3261e!important;font-weight:800}
-  .resumen-sel{text-align:center;margin:6px 0}
+  .resumen-sel{text-align:center;margin:14px 0 6px}
   .resumen-sel .e{font-size:70px;display:block}
-  .resumen-sel .n{font-size:28px;font-weight:800}
+  .resumen-sel .n{font-size:30px;font-weight:800;display:block}
   .resumen-sel .p{font-size:22px;color:#555}
   .pregunta{text-align:center;font-weight:800;margin:20px 0 0}
   .cantbox{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0}
@@ -78,6 +78,8 @@
   .del{background:#fbe9e7;color:#b3261e;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:700}
   .edit{background:#eaf1f9;color:#1f5f99;border-radius:12px;padding:10px 14px;font-size:18px;font-weight:700}
   .aviso{background:#fff4cc;border:2px solid #e0b100;border-radius:16px;padding:12px 14px;margin:12px 0;font-size:19px}
+  .aviso.urgente{background:#fde7e4;border-color:#b3261e;font-weight:700;font-size:20px}
+  .aviso.urgente button{background:#b3261e;width:100%;min-height:64px;font-size:21px}
   .aviso button{display:block;margin-top:10px;background:#b97f00;color:#fff;padding:12px 18px;border-radius:12px;font-weight:800}
   .peligro{background:#b3261e;color:#fff;border:none}
   .toast{position:fixed;left:12px;right:12px;bottom:18px;max-width:536px;margin:0 auto;background:#1d1d1d;color:#fff;padding:16px 18px;border-radius:16px;font-size:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateY(170%);transition:transform .25s,visibility .25s;visibility:hidden;z-index:50}
@@ -123,13 +125,13 @@
   </header>
   <div id="avisoCopia" class="aviso hidden">
     <span id="avisoCopiaTxt"></span>
-    <button data-accion="copia">💾 Guardar copia ahora</button>
+    <button data-accion="copia">💾 Guardar copia</button>
   </div>
   <button class="big verde" data-go="vender"><span class="ico">🛒</span><span>Vendí</span></button>
   <button class="big azul" data-go="comprar"><span class="ico">📦</span><span>Compré mercadería</span></button>
   <button class="big amarillo" data-go="ganancia"><span class="ico">💰</span><span>¿Cuánto gané?</span></button>
   <div class="fila">
-    <button class="med" data-accion="copia">💾 Guardar copia</button>
+    <button class="med" data-accion="copia" id="btnCopiaInicio">💾 Guardar copia</button>
     <button class="med" data-accion="excel">📊 Enviar Excel</button>
   </div>
   <button class="link" data-go="ajustes">⚙️ Ajustes</button>
@@ -238,7 +240,7 @@
 
   <h3>Borrar todo</h3>
   <button class="med ancho peligro" id="btnBorrarTodo">Borrar todos los datos</button>
-  <p class="mini">Versión 1.1 · Los datos se guardan solo en este celular.</p>
+  <p class="mini">Versión 1.2 · Los datos se guardan solo en este celular.</p>
 </section>
 
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" class="hidden">Deshacer</button></div>
@@ -279,11 +281,16 @@ const PRODUCTOS_INICIALES = [
 /* ---------- Datos ---------- */
 function nuevoDb() {
   return { version: 1, productos: PRODUCTOS_INICIALES.map(p => ({ ...p })),
-           ventas: [], compras: [], lugares: [], ultimaCopia: null };
+           ventas: [], compras: [], lugares: [], ultimaCopia: null, pendientes: 0 };
 }
 function normalizar(d) {
   d.lugares = Array.isArray(d.lugares) ? d.lugares : [];
   d.ultimaCopia = d.ultimaCopia || null;
+  // Movimientos hechos después de la última copia (para el aviso de "copia pendiente").
+  if (typeof d.pendientes !== 'number') {
+    const desdeCopia = x => !d.ultimaCopia || x.ts > d.ultimaCopia;
+    d.pendientes = d.ventas.filter(desdeCopia).length + d.compras.filter(desdeCopia).length;
+  }
   d.productos.forEach(p => { if (!categoriaValida(p.categoria)) p.categoria = categoriaSugerida(p); });
   return d;
 }
@@ -296,6 +303,7 @@ function cargar() {
 }
 let db = cargar();
 
+function marcarPendiente(n = 1) { db.pendientes = Math.max(0, (db.pendientes || 0) + n); }
 function guardar() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); }
   catch (e) { console.error(e); toast('⚠️ No se pudo guardar. Probá guardar una copia.'); }
@@ -416,22 +424,22 @@ function desglose(ventas) {
 /* ---------- INICIO ---------- */
 function renderInicio() {
   $('#hoyGan').textContent = gs(totales('hoy').ganancia);
-  const hayDatos = db.ventas.length + db.compras.length > 0;
+  const n = db.pendientes || 0;
   const dias = db.ultimaCopia ? Math.floor((Date.now() - db.ultimaCopia) / 86400000) : null;
-  const mostrarAviso = hayDatos && (dias === null || dias >= 7);
-  $('#avisoCopia').classList.toggle('hidden', !mostrarAviso);
-  if (mostrarAviso) {
-    $('#avisoCopiaTxt').textContent = dias === null
-      ? '💾 Todavía no guardaste ninguna copia de tus datos.'
-      : `💾 Hace ${dias} días que no guardás una copia.`;
+  const av = $('#avisoCopia');
+  av.classList.toggle('hidden', n === 0);
+  av.classList.add('urgente');
+  if (n > 0) {
+    $('#avisoCopiaTxt').textContent = `⚠️ Tenés ${n} ${n === 1 ? 'movimiento' : 'movimientos'} sin copia. `
+      + (dias === null ? 'Todavía no guardaste ninguna copia.' : `Última copia: hace ${dias === 0 ? 'menos de un día' : dias + (dias === 1 ? ' día' : ' días')}.`);
   }
+  $('#btnCopiaInicio').textContent = n > 0 ? `💾 Guardar copia (${n})` : '💾 Guardar copia ✓';
 }
 
 /* ---------- Grilla de productos (agrupada por categoría) ---------- */
 function tarjetaProducto(p, modo) {
   return `
     <button class="prod" data-id="${esc(p.id)}">
-      <span class="e">${esc(p.emoji || '🛍️')}</span>
       <span class="n">${esc(p.nombre)}</span>
       ${modo === 'vender'
         ? `<span class="p">${gs(p.precio)}</span>`
@@ -455,8 +463,7 @@ let sel = null, cantV = 1;
 function abrirVenta(id) { sel = prodPorId(id); if (!sel) return; cantV = 1; ir('venta'); }
 function renderVenta() {
   if (!sel) return volverInicio();
-  $('#ventaProd').innerHTML = `<span class="e">${esc(sel.emoji || '🛍️')}</span>
-    <span class="n">${esc(sel.nombre)}</span><div class="p">${gs(sel.precio)} cada uno</div>`;
+  $('#ventaProd').innerHTML = `<span class="n">${esc(sel.nombre)}</span><div class="p">${gs(sel.precio)} cada uno</div>`;
   $('#ventaCant').textContent = cantV;
   $('#ventaTotal').textContent = gs(sel.precio * cantV);
 }
@@ -468,6 +475,7 @@ function confirmarVenta() {
               ganancia: Math.round((p.precio - p.costo) * cantV) };
   db.ventas.push(v);
   p.stock = Math.max(0, p.stock - cantV);
+  marcarPendiente();
   guardar();
   ultimaAccion = { tipo: 'venta', id: v.id, productoId: p.id, antes };
   volverInicio();
@@ -485,8 +493,7 @@ function abrirCompra(id) {
 }
 function renderCompra() {
   if (!sel) return volverInicio();
-  $('#compraProd').innerHTML = `<span class="e">${esc(sel.emoji || '🛍️')}</span>
-    <span class="n">${esc(sel.nombre)}</span><div class="p">Tenés en casa: ${sel.stock}</div>`;
+  $('#compraProd').innerHTML = `<span class="n">${esc(sel.nombre)}</span><div class="p">Tenés en casa: ${sel.stock}</div>`;
   $('#compraLugares').innerHTML = db.lugares.slice(0, 8).map(l =>
     `<button class="chip ${l === lugarSel ? 'sel' : ''}" data-lugar="${esc(l)}">${esc(l)}</button>`).join('');
   actualizarCompra();
@@ -515,6 +522,7 @@ function confirmarCompra() {
   const c = { id: uid(), ts: Date.now(), productoId: p.id, nombre: p.nombre, cantidad: cantC,
               costo, total: costo * cantC, lugar };
   db.compras.push(c);
+  marcarPendiente();
   if (lugar) db.lugares = [lugar, ...db.lugares.filter(l => l.toLowerCase() !== lugar.toLowerCase())].slice(0, 12);
   guardar();
   ultimaAccion = { tipo: 'compra', id: c.id, productoId: p.id, antes };
@@ -570,7 +578,7 @@ function renderGanancia() {
         ${tres(c.vendido, c.gan, c.reponer)}
         ${c.filas.map(f => `
           <div class="pfila ${f.cant ? '' : 'cero'}">
-            <div class="pnom"><span>${esc(f.emoji || '')} ${esc(f.nombre)}</span><span class="pcant">× ${f.cant}</span></div>
+            <div class="pnom"><span>${esc(f.nombre)}</span><span class="pcant">× ${f.cant}</span></div>
             ${f.cant ? tres(f.vendido, f.gan, f.reponer, true) : ''}
             ${f.cant && f.costoRep ? `<div class="mini">Reponer a ${gs(f.costoRep)} c/u</div>` : ''}
           </div>`).join('')}
@@ -578,7 +586,7 @@ function renderGanancia() {
 
     <h3>📦 Lo que queda en casa</h3>
     <div class="lista">${activos().map(p => `
-      <div class="item"><span>${esc(p.emoji || '')} ${esc(p.nombre)}</span>
+      <div class="item"><span>${esc(p.nombre)}</span>
       <span class="der ${p.stock <= STOCK_BAJO ? 'bajo' : ''}">${p.stock}${p.stock <= STOCK_BAJO ? ' · ¡Reponer!' : ''}</span></div>`).join('')}
     </div>`;
 }
@@ -607,7 +615,7 @@ function cambiarRango() {
 function renderAjustes() {
   $('#ajProductos').innerHTML = db.productos.map(p => `
     <div class="item">
-      <span>${esc(p.emoji || '')} ${esc(p.nombre)}${p.activo === false ? ' <span class="mini">(oculto)</span>' : ''}<br>
+      <span>${esc(p.nombre)}${p.activo === false ? ' <span class="mini">(oculto)</span>' : ''}<br>
       <span class="mini">${(CATEGORIAS.find(c => c.id === p.categoria) || CATEGORIAS[0]).emoji} ${(CATEGORIAS.find(c => c.id === p.categoria) || CATEGORIAS[0]).nombre} · vende ${gs(p.precio)} · costo ${gs(p.costo)} · quedan ${p.stock}</span></span>
       <button class="edit" data-editar="${esc(p.id)}">Cambiar</button>
     </div>`).join('');
@@ -635,7 +643,6 @@ function editarProducto(id) {
     <label class="lbl">Nombre</label><input class="campo chico" id="ePnombre" value="${esc(p ? p.nombre : '')}" maxlength="30">
     <label class="lbl">Categoría</label>
     <div class="chips" id="ePcat">${CATEGORIAS.map(c => `<button type="button" class="chip ${(p ? p.categoria : 'alimentos') === c.id ? 'sel' : ''}" data-cat="${c.id}">${c.emoji} ${c.nombre}</button>`).join('')}</div>
-    <label class="lbl">Dibujito (opcional)</label><input class="campo chico" id="ePemoji" value="${esc(p ? p.emoji : '🛍️')}" maxlength="4">
     <label class="lbl">Precio de venta (G.)</label><input class="campo chico" id="ePprecio" inputmode="numeric" value="${p ? conPuntos(p.precio) : ''}">
     <label class="lbl">Costo por unidad (G.)</label><input class="campo chico" id="ePcosto" inputmode="numeric" value="${p ? conPuntos(Math.round(p.costo)) : ''}">
     <label class="lbl">Cuántos hay en casa ahora</label><input class="campo chico" id="ePstock" inputmode="numeric" value="${p ? p.stock : 0}">
@@ -647,12 +654,12 @@ function editarProducto(id) {
         const costo = soloNumero(f.querySelector('#ePcosto').value);
         if (!nombre || precio <= 0) { toast('Falta el nombre o el precio'); return false; }
         const catSel = f.querySelector('#ePcat .chip.sel');
-        const datos = { nombre, categoria: catSel ? catSel.dataset.cat : categoriaSugerida({ nombre }), emoji: f.querySelector('#ePemoji').value.trim() || '🛍️', precio,
+        const datos = { nombre, categoria: catSel ? catSel.dataset.cat : categoriaSugerida({ nombre }), precio,
                         costo: costo || (p ? p.costo : 0),
                         stock: parseInt(f.querySelector('#ePstock').value.replace(/\D/g, ''), 10) || 0,
                         activo: f.querySelector('#ePactivo').checked };
-        if (p) Object.assign(p, datos); else db.productos.push({ id: uid(), ...datos });
-        guardar(); renderAjustes(); toast('✓ Producto guardado');
+        if (p) Object.assign(p, datos); else db.productos.push({ id: uid(), emoji: '', ...datos });
+        marcarPendiente(); guardar(); renderAjustes(); toast('✓ Producto guardado');
      } }]);
   m.querySelectorAll('#ePprecio,#ePcosto').forEach(formatearMientrasEscribe);
   m.querySelectorAll('[data-cat]').forEach(b => b.onclick = () =>
@@ -674,7 +681,7 @@ async function borrarMovimiento(clave) {
   if (p) p.stock = tipo === 'venta' ? p.stock + m.cantidad : Math.max(0, p.stock - m.cantidad);
   if (tipo === 'venta') db.ventas = db.ventas.filter(x => x.id !== id);
   else db.compras = db.compras.filter(x => x.id !== id);
-  guardar(); renderAjustes(); toast('🗑 Borrado');
+  marcarPendiente(); guardar(); renderAjustes(); toast('🗑 Borrado');
 }
 
 async function borrarTodo() {
@@ -691,7 +698,7 @@ function deshacer() {
   else db.compras = db.compras.filter(x => x.id !== a.id);
   const p = prodPorId(a.productoId);
   if (p) Object.assign(p, a.antes);
-  ultimaAccion = null; guardar(); render(pantallaActual);
+  ultimaAccion = null; marcarPendiente(-1); guardar(); render(pantallaActual);
   toast('↩️ Listo, se borró lo último');
 }
 
@@ -712,10 +719,13 @@ async function compartir(blob, nombre, texto) {
 }
 
 async function guardarCopia() {
-  const contenido = JSON.stringify({ app: 'mi-negocio', creada: new Date().toISOString(), datos: db });
+  // La copia ya lleva marcada su propia fecha, así al recuperarla no aparecen avisos de más.
+  const ahora = Date.now();
+  const contenido = JSON.stringify({ app: 'mi-negocio', creada: new Date(ahora).toISOString(),
+                                     datos: { ...db, ultimaCopia: ahora, pendientes: 0 } });
   const blob = new Blob([contenido], { type: 'text/plain' });   // .txt: WhatsApp lo acepta sin problemas
   const ok = await compartir(blob, `copia-mi-negocio-${ymd(new Date())}.txt`, 'Copia de seguridad de Mi Negocio');
-  if (ok) { db.ultimaCopia = Date.now(); guardar(); render(pantallaActual); }
+  if (ok) { db.ultimaCopia = ahora; db.pendientes = 0; guardar(); render(pantallaActual); toast('✓ Copia guardada'); }
 }
 
 function csvCampo(v) {
@@ -723,8 +733,10 @@ function csvCampo(v) {
   return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 async function enviarExcel() {
+  // Columnas fijas: el tablero de Tableau y el script de Google Drive dependen de estos nombres.
   const filas = [['Tipo', 'Fecha', 'Mes', 'Hora', 'Producto', 'Categoría', 'Cantidad', 'Precio unitario', 'Total',
-                  'Costo unitario', 'Ganancia', 'Lugar de compra']];
+                  'Costo unitario', 'Ganancia', 'Lugar de compra', 'ID producto']];
+  const nombreActual = (id, nombre) => { const p = prodPorId(id); return p ? p.nombre : nombre; };
   const nombreCat = (id, nombre) => {
     const p = prodPorId(id); const c = p ? p.categoria : categoriaSugerida({ nombre });
     return (CATEGORIAS.find(x => x.id === c) || CATEGORIAS[0]).nombre;
@@ -736,8 +748,8 @@ async function enviarExcel() {
   movs.forEach(m => {
     const d = new Date(m.ts), mes = ymd(d).slice(0, 7), cat = nombreCat(m.productoId, m.nombre);
     filas.push(m.tipo === 'Venta'
-      ? ['Venta', ymd(d), mes, hm(d), m.nombre, cat, m.cantidad, m.precio, m.total, m.costo, m.ganancia, '']
-      : ['Compra', ymd(d), mes, hm(d), m.nombre, cat, m.cantidad, m.costo, m.total, m.costo, '', m.lugar || '']);
+      ? ['Venta', ymd(d), mes, hm(d), nombreActual(m.productoId, m.nombre), cat, m.cantidad, m.precio, m.total, m.costo, m.ganancia, '', m.productoId]
+      : ['Compra', ymd(d), mes, hm(d), nombreActual(m.productoId, m.nombre), cat, m.cantidad, m.costo, m.total, m.costo, '', m.lugar || '', m.productoId]);
   });
   if (movs.length === 0) { toast('Todavía no hay ventas ni compras para enviar'); return; }
   // Punto y coma: así Excel en español lo abre en columnas directo.
