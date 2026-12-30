@@ -53,6 +53,13 @@
   .total b{font-size:36px;display:block}
   .ok{width:100%;min-height:92px;border-radius:20px;background:#1f7a4d;color:#fff;font-size:30px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2)}
   .ok.azul{background:#1f5f99}
+  .pagos{display:flex;justify-content:center;gap:14px;margin:8px 0 18px}
+  .pago{width:150px;height:118px;border-radius:18px;background:rgba(255,255,255,.55);border:3px solid #cfc8b8;
+        font-size:17px;font-weight:800;color:#1d1d1d;display:flex;flex-direction:column;align-items:center;
+        justify-content:center;gap:6px;padding:6px}
+  .pago .ic{font-size:26px;line-height:1}
+  .pago.sel{background:#1f7a4d;border-color:#1f7a4d;color:#fff;box-shadow:0 0 0 4px rgba(31,122,77,.25)}
+  .ok:disabled{background:#b9b4a9;box-shadow:none;cursor:default}
   .lbl{display:block;font-weight:800;margin:22px 0 8px}
   .campo{width:100%;font-size:28px;padding:14px 16px;border-radius:14px;border:3px solid #cfc8b8;background:#fff;font-family:inherit}
   .campo.chico{font-size:22px}
@@ -61,7 +68,7 @@
   .chip{padding:12px 18px;border-radius:30px;background:#fff;border:3px solid #cfc8b8;font-size:20px;font-weight:700}
   .chip.sel{background:#1f5f99;border-color:#1f5f99;color:#fff}
   .tabs{display:flex;gap:8px;margin-bottom:16px}
-  .tab{flex:1;padding:14px 2px;border-radius:14px;background:#fff;border:3px solid #cfc8b8;font-size:18px;font-weight:800}
+  .tab{flex:1;padding:16px 4px;border-radius:14px;background:#fff;border:3px solid #cfc8b8;font-size:21px;font-weight:800}
   .tab.sel{background:#b97f00;border-color:#b97f00;color:#fff}
   .card{background:#fff;border-radius:20px;padding:16px 18px;margin-bottom:12px;border:2px solid #e2dccd}
   .card .t{font-size:20px;color:#444;font-weight:600}
@@ -95,20 +102,26 @@
   .btn-peligro{background:#b3261e;color:#fff}
   .cat-titulo{margin:20px 0 10px}
   .cat-titulo:first-child{margin-top:4px}
-  .cat-bloque{background:#fff;border:2px solid #e2dccd;border-radius:20px;padding:14px;margin-bottom:14px}
-  .cat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:23px;font-weight:800;margin-bottom:10px}
+  .cat-bloque{background:#fff;border:2px solid #e2dccd;border-radius:18px;padding:12px;margin-bottom:12px}
+  .cat-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:21px;font-weight:800;margin-bottom:8px}
   .cat-head .mini{font-weight:700;font-size:17px}
-  .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f4f1ea;border-radius:14px;padding:10px 8px}
+  .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#f4f1ea;border-radius:12px;padding:8px;margin-bottom:4px}
   .tres div{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .tres span{font-size:15px;color:#555;font-weight:700}
-  .tres b{font-size:18px;white-space:nowrap}
+  .tres span{font-size:14px;color:#555;font-weight:700}
+  .tres b{font-size:17px;white-space:nowrap}
   .tres .g b{color:#1f7a4d}.tres .r b{color:#1f5f99}
   .tres.chico{background:none;padding:6px 0 0}
   .tres.chico b{font-size:16px}
-  .pfila{border-top:1px solid #e2dccd;padding:12px 2px 6px;margin-top:10px}
-  .pnom{font-size:19px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .pfila{border-top:1px solid #e2dccd;padding:8px 2px}
+  .pnom{font-size:18px;font-weight:700;display:flex;justify-content:space-between;gap:8px}
   .pcant{font-weight:800;white-space:nowrap}
-  .pfila.cero{opacity:.5}
+  .pdet{font-size:15px;color:#555;margin-top:2px}
+  .pdet .g{color:#1f7a4d;font-weight:700}.pdet .r{color:#1f5f99;font-weight:700}
+  .sinventa{font-size:15px;color:#888;border-top:1px solid #e2dccd;padding-top:8px;margin-top:4px}
+  .pago-fila{display:flex;justify-content:space-between;align-items:baseline;padding:10px 2px;border-bottom:1px solid #e2dccd;font-size:20px}
+  .pago-fila b{font-size:22px;white-space:nowrap}
+  .pago-fila .mini{display:block}
+  .pago-fila:last-child{border-bottom:none}
   .panelRango .chips{margin-top:12px}
   input[type=date].campo{min-height:62px}
   .check{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:700}
@@ -155,7 +168,12 @@
     <button class="cantbtn" id="ventaMas" aria-label="Más">+</button>
   </div>
   <div class="total">Cobrás:<b id="ventaTotal"></b></div>
-  <button class="ok" id="ventaOk">✓ Listo</button>
+  <p class="pregunta" style="margin-top:0">¿Cómo te pagó?</p>
+  <div class="pagos">
+    <button class="pago" data-pago="efectivo"><span class="ic">💵</span>Efectivo</button>
+    <button class="pago" data-pago="transferencia"><span class="ic">📱</span>Transferencia</button>
+  </div>
+  <button class="ok hidden" id="ventaOk" disabled>✓ Listo</button>
 </section>
 
 <!-- ===================== COMPRAR: elegir producto ===================== -->
@@ -201,19 +219,13 @@
   <h2>💰 ¿Cuánto gané?</h2>
   <div class="tabs">
     <button class="tab sel" data-per="hoy">Hoy</button>
-    <button class="tab" data-per="semana">Semana</button>
-    <button class="tab" data-per="mes">Mes</button>
-    <button class="tab" data-per="rango">Fechas</button>
+    <button class="tab" data-per="rango">Elegir fechas</button>
   </div>
   <div id="panelRango" class="card panelRango hidden">
     <label class="lbl" for="rDesde" style="margin-top:0">Desde</label>
     <input type="date" class="campo chico" id="rDesde">
     <label class="lbl" for="rHasta">Hasta</label>
     <input type="date" class="campo chico" id="rHasta">
-    <div class="chips">
-      <button class="chip" data-rapido="semanaPasada">Semana pasada</button>
-      <button class="chip" data-rapido="mesPasado">Mes pasado</button>
-    </div>
   </div>
   <div id="ganContenido"></div>
 </section>
@@ -240,7 +252,7 @@
 
   <h3>Borrar todo</h3>
   <button class="med ancho peligro" id="btnBorrarTodo">Borrar todos los datos</button>
-  <p class="mini">Versión 1.2 · Los datos se guardan solo en este celular.</p>
+  <p class="mini">Versión 1.3 · Los datos se guardan solo en este celular.</p>
 </section>
 
 <div class="toast" id="toast"><span id="toastMsg"></span><button id="toastUndo" class="hidden">Deshacer</button></div>
@@ -418,7 +430,7 @@ function desglose(ventas) {
     const fs = filas.filter(f => f.cat === c.id).sort((a, b) => b.cant - a.cant || a.nombre.localeCompare(b.nombre));
     return { ...c, filas: fs, cant: suma(fs, 'cant'), vendido: suma(fs, 'vendido'),
              gan: suma(fs, 'gan'), reponer: suma(fs, 'reponer') };
-  }).filter(c => c.filas.length);
+  }).filter(c => c.cant > 0);
 }
 
 /* ---------- INICIO ---------- */
@@ -459,27 +471,34 @@ function renderGrid(idGrid, modo) {
 }
 
 /* ---------- VENTA ---------- */
-let sel = null, cantV = 1;
-function abrirVenta(id) { sel = prodPorId(id); if (!sel) return; cantV = 1; ir('venta'); }
+let sel = null, cantV = 1, pagoSel = null;
+function abrirVenta(id) { sel = prodPorId(id); if (!sel) return; cantV = 1; pagoSel = null; ir('venta'); }
+function renderPago() {
+  document.querySelectorAll('[data-pago]').forEach(b => b.classList.toggle('sel', b.dataset.pago === pagoSel));
+  $('#ventaOk').disabled = !pagoSel;
+  $('#ventaOk').classList.toggle('hidden', !pagoSel);   // "Listo" aparece recién al elegir
+}
 function renderVenta() {
   if (!sel) return volverInicio();
   $('#ventaProd').innerHTML = `<span class="n">${esc(sel.nombre)}</span><div class="p">${gs(sel.precio)} cada uno</div>`;
   $('#ventaCant').textContent = cantV;
   $('#ventaTotal').textContent = gs(sel.precio * cantV);
+  renderPago();
 }
-function confirmarVenta() {
-  const p = sel; if (!p) return;
+const PAGOS = { efectivo: '💵 Efectivo', transferencia: '📱 Transferencia' };
+function confirmarVenta(pago) {
+  const p = sel; if (!p || !PAGOS[pago]) return;
   const antes = { stock: p.stock, costo: p.costo };
   const v = { id: uid(), ts: Date.now(), productoId: p.id, nombre: p.nombre, cantidad: cantV,
               precio: p.precio, total: p.precio * cantV, costo: Math.round(p.costo),
-              ganancia: Math.round((p.precio - p.costo) * cantV) };
+              ganancia: Math.round((p.precio - p.costo) * cantV), pago };
   db.ventas.push(v);
   p.stock = Math.max(0, p.stock - cantV);
   marcarPendiente();
   guardar();
   ultimaAccion = { tipo: 'venta', id: v.id, productoId: p.id, antes };
   volverInicio();
-  toast(`✓ Anotado: ${cantV} ${p.nombre}`, true);
+  toast(`✓ ${cantV} ${p.nombre} · ${pago === 'efectivo' ? 'efectivo' : 'transferencia'}`, true);
 }
 
 /* ---------- COMPRA ---------- */
@@ -572,23 +591,42 @@ function renderGanancia() {
 
     <h3>📋 Detalle por categoría</h3>
     ${t.v.length ? '' : `<p class="vacio">Todavía no hay ventas ${nombrePer}.</p>`}
-    ${cats.map(c => `
+    ${cats.map(c => {
+      const conVenta = c.filas.filter(f => f.cant);
+      return `
       <div class="cat-bloque">
-        <div class="cat-head"><span>${c.emoji} ${c.nombre}</span><span class="mini">${c.cant} vendidos</span></div>
+        <div class="cat-head"><span>${c.emoji} ${c.nombre}</span><span class="mini">${c.cant} ${c.cant === 1 ? 'vendido' : 'vendidos'}</span></div>
         ${tres(c.vendido, c.gan, c.reponer)}
-        ${c.filas.map(f => `
-          <div class="pfila ${f.cant ? '' : 'cero'}">
+        ${conVenta.map(f => `
+          <div class="pfila">
             <div class="pnom"><span>${esc(f.nombre)}</span><span class="pcant">× ${f.cant}</span></div>
-            ${f.cant ? tres(f.vendido, f.gan, f.reponer, true) : ''}
-            ${f.cant && f.costoRep ? `<div class="mini">Reponer a ${gs(f.costoRep)} c/u</div>` : ''}
+            <div class="pdet">${gs(f.vendido)} · <span class="g">gan. ${gs(f.gan)}</span> · <span class="r">rep. ${gs(f.reponer)}</span></div>
           </div>`).join('')}
-      </div>`).join('')}
+      </div>`; }).join('')}
+
+    ${t.v.some(v => v.pago) ? `
+    <h3>💳 Cómo te pagaron</h3>
+    <div class="card">
+      ${formasPago(t.v).map(x => `
+        <div class="pago-fila"><span>${x.nombre}<span class="mini">${x.n} ${x.n === 1 ? 'venta' : 'ventas'}</span></span><b>${gs(x.total)}</b></div>`).join('')}
+    </div>` : ''}
 
     <h3>📦 Lo que queda en casa</h3>
     <div class="lista">${activos().map(p => `
       <div class="item"><span>${esc(p.nombre)}</span>
       <span class="der ${p.stock <= STOCK_BAJO ? 'bajo' : ''}">${p.stock}${p.stock <= STOCK_BAJO ? ' · ¡Reponer!' : ''}</span></div>`).join('')}
     </div>`;
+}
+
+function formasPago(ventas) {
+  const grupos = [
+    { id: 'efectivo', nombre: '💵 Efectivo' },
+    { id: 'transferencia', nombre: '📱 Transferencia' },
+  ];   // las ventas viejas sin forma de pago no se muestran; en el Excel salen como "Sin registro" 
+  return grupos.map(g => {
+    const vs = ventas.filter(v => (v.pago || '') === g.id);
+    return { ...g, n: vs.length, total: vs.reduce((a, v) => a + v.total, 0) };
+  });
 }
 
 function elegirRapido(tipo) {
@@ -631,7 +669,7 @@ function renderAjustes() {
   $('#ajMovs').innerHTML = movs.length ? movs.map(m => `
     <div class="item">
       <span>${m.tipo === 'venta' ? '🛒' : '📦'} ${m.cantidad} ${esc(m.nombre)}<br>
-      <span class="mini">${fechaCorta(m.ts)} · ${gs(m.total)}${m.lugar ? ' · ' + esc(m.lugar) : ''}</span></span>
+      <span class="mini">${fechaCorta(m.ts)} · ${gs(m.total)}${m.lugar ? ' · ' + esc(m.lugar) : ''}${m.pago ? ' · ' + (PAGOS[m.pago] || '') : ''}</span></span>
       <button class="del" data-borrar="${m.tipo}:${esc(m.id)}" aria-label="Borrar">🗑</button>
     </div>`).join('') : '<p class="vacio">Todavía no hay movimientos.</p>';
 }
@@ -735,7 +773,7 @@ function csvCampo(v) {
 async function enviarExcel() {
   // Columnas fijas: el tablero de Tableau y el script de Google Drive dependen de estos nombres.
   const filas = [['Tipo', 'Fecha', 'Mes', 'Hora', 'Producto', 'Categoría', 'Cantidad', 'Precio unitario', 'Total',
-                  'Costo unitario', 'Ganancia', 'Lugar de compra', 'ID producto']];
+                  'Costo unitario', 'Ganancia', 'Lugar de compra', 'ID producto', 'Forma de pago']];
   const nombreActual = (id, nombre) => { const p = prodPorId(id); return p ? p.nombre : nombre; };
   const nombreCat = (id, nombre) => {
     const p = prodPorId(id); const c = p ? p.categoria : categoriaSugerida({ nombre });
@@ -748,8 +786,9 @@ async function enviarExcel() {
   movs.forEach(m => {
     const d = new Date(m.ts), mes = ymd(d).slice(0, 7), cat = nombreCat(m.productoId, m.nombre);
     filas.push(m.tipo === 'Venta'
-      ? ['Venta', ymd(d), mes, hm(d), nombreActual(m.productoId, m.nombre), cat, m.cantidad, m.precio, m.total, m.costo, m.ganancia, '', m.productoId]
-      : ['Compra', ymd(d), mes, hm(d), nombreActual(m.productoId, m.nombre), cat, m.cantidad, m.costo, m.total, m.costo, '', m.lugar || '', m.productoId]);
+      ? ['Venta', ymd(d), mes, hm(d), nombreActual(m.productoId, m.nombre), cat, m.cantidad, m.precio, m.total, m.costo, m.ganancia, '', m.productoId,
+         m.pago === 'efectivo' ? 'Efectivo' : m.pago === 'transferencia' ? 'Transferencia' : 'Sin registro']
+      : ['Compra', ymd(d), mes, hm(d), nombreActual(m.productoId, m.nombre), cat, m.cantidad, m.costo, m.total, m.costo, '', m.lugar || '', m.productoId, '']);
   });
   if (movs.length === 0) { toast('Todavía no hay ventas ni compras para enviar'); return; }
   // Punto y coma: así Excel en español lo abre en columnas directo.
@@ -834,7 +873,8 @@ document.addEventListener('click', e => {
 
 $('#ventaMenos').onclick = () => { cantV = Math.max(1, cantV - 1); renderVenta(); };
 $('#ventaMas').onclick = () => { cantV = Math.min(99, cantV + 1); renderVenta(); };
-$('#ventaOk').onclick = confirmarVenta;
+document.querySelectorAll('[data-pago]').forEach(b => b.onclick = () => { pagoSel = b.dataset.pago; renderPago(); });
+$('#ventaOk').onclick = () => confirmarVenta(pagoSel);
 $('#compraMenos').onclick = () => { cantC = Math.max(1, cantC - 1); actualizarCompra(); };
 $('#compraMas').onclick = () => { cantC = Math.min(999, cantC + 1); actualizarCompra(); };
 $('#compraOk').onclick = confirmarCompra;
